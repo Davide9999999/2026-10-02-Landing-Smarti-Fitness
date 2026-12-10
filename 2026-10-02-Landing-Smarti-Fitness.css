@@ -390,8 +390,11 @@ ul, ol { list-style: none; }
   .hero__scroll { display: none; }
   .about, .contact { grid-template-columns: 1fr; gap: 48px; }
   .about__photo { max-width: 420px; }
-  .sticky-cta { display: block; }
-  .footer { padding-bottom: 96px; }
+  /* Badge "Powered by Netlify" (piano Free, fisso in basso a destra):
+     su mobile CTA e banner cookie stanno sopra, per non essere coperti. */
+  .sticky-cta { display: block; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .cookie { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); max-height: calc(100svh - 96px); overflow-y: auto; }
+  .footer { padding-bottom: 170px; }
 }
 @media (max-width: 560px) {
   .section { padding: 84px 0; }
