@@ -37,6 +37,9 @@
     // si inviano solo PageView e Lead. Senza questa riga anche il clic su "Rifiuta"
     // nel banner verrebbe inviato a Meta.
     fbq('set', 'autoConfig', false, '1157514573834517');
+    // Evita un PageView in più a ogni clic sui link interni (#percorsi, #faq…):
+    // la landing è una sola pagina, il PageView va contato una volta.
+    fbq.disablePushState = true;
     fbq('init', '1157514573834517');
     fbq('track', 'PageView');
   };

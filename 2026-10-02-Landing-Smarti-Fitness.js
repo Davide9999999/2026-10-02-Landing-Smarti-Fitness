@@ -123,6 +123,11 @@
     }
   };
 
+  /* Evento Contact: clic sul link WhatsApp diretto ("Preferisci scrivermi?"). */
+  $$('a[href^="https://wa.me/"]').forEach((a) => a.addEventListener("click", () => {
+    if (typeof window.fbq === "function") window.fbq("track", "Contact", { content_category: "whatsapp" });
+  }));
+
   const buildText = (d) =>
     `Ciao Martina! Vorrei informazioni sul percorso ${d.servizio}.\n` +
     `Nome: ${d.nome} ${d.cognome}\nEmail: ${d.email}` +
