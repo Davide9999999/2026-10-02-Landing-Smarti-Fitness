@@ -5,12 +5,12 @@
      endpoint: URL di una Web App Google Apps Script con doPost(e) che legge
                e.parameter.{servizio,nome,cognome,email,messaggio}.
      email:    usata come fallback (mailto) se endpoint è vuoto.
-     Se entrambi sono vuoti, la richiesta viene copiata negli appunti
-     e si apre la chat Instagram. */
+     Se entrambi sono vuoti, si apre WhatsApp con il messaggio già compilato.
+     whatsapp: numero in formato internazionale, solo cifre (39 = Italia). */
   const CONFIG = {
     endpoint: "",
     email: "",
-    instagramDM: "https://ig.me/m/smarti_fitness"
+    whatsapp: "393707023996"
   };
 
   const $ = (s, ctx = document) => ctx.querySelector(s);
@@ -155,13 +155,12 @@
         window.location.href = `mailto:${CONFIG.email}?subject=${subject}&body=${encodeURIComponent(buildText(data))}`;
         setStatus("Si sta aprendo la tua app di posta per completare l'invio.", "ok");
       } else {
-        trackLead(data, "instagram");
-        try { await navigator.clipboard.writeText(buildText(data)); } catch (_) { /* clipboard non disponibile */ }
-        window.open(CONFIG.instagramDM, "_blank", "noopener");
-        setStatus("Messaggio copiato: incollalo nella chat Instagram che si è appena aperta.", "ok");
+        trackLead(data, "whatsapp");
+        window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(buildText(data))}`, "_blank", "noopener");
+        setStatus("Si sta aprendo WhatsApp con il messaggio già pronto: premi invio per mandarlo.", "ok");
       }
     } catch (err) {
-      setStatus("Qualcosa è andato storto. Riprova o scrivimi su Instagram.", "err");
+      setStatus("Qualcosa è andato storto. Riprova o scrivimi su WhatsApp.", "err");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = "Invia richiesta";
