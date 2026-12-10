@@ -14,6 +14,38 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="2026-10-02-Landing-Smarti-Fitness.css">
+
+  <!-- Meta Pixel Code: caricato SOLO dopo il consenso ai cookie di marketing.
+       Il consenso è salvato in localStorage ("sf_consent") e gestito dal banner
+       in fondo alla pagina (vedi 2026-10-02-Landing-Smarti-Fitness.js).
+       Il fallback <noscript> del codice Meta è stato tolto: invierebbe il
+       PageView senza consenso. -->
+  <script>
+  window.SF_CONSENT_KEY = 'sf_consent';
+  window.SF_CONSENT_MAX_AGE = 180 * 24 * 60 * 60 * 1000; // 6 mesi, poi si richiede
+  window.loadMetaPixel = function () {
+    if (window.fbq) return;
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    // Disattiva gli eventi automatici di Meta (clic sui pulsanti, lettura dei form):
+    // si inviano solo PageView e Lead. Senza questa riga anche il clic su "Rifiuta"
+    // nel banner verrebbe inviato a Meta.
+    fbq('set', 'autoConfig', false, '1157514573834517');
+    fbq('init', '1157514573834517');
+    fbq('track', 'PageView');
+  };
+  try {
+    var c = JSON.parse(localStorage.getItem(window.SF_CONSENT_KEY) || 'null');
+    if (c && c.marketing === true && Date.now() - c.t < window.SF_CONSENT_MAX_AGE) window.loadMetaPixel();
+  } catch (e) { /* storage non disponibile: nessun pixel */ }
+  </script>
+  <!-- End Meta Pixel Code -->
 </head>
 <body>
   <div class="progress" aria-hidden="true"></div>
@@ -277,7 +309,7 @@
           </div>
           <label class="form__privacy">
             <input type="checkbox" name="privacy" required>
-            <span>Acconsento al trattamento dei dati per essere ricontattata/o. *</span>
+            <span>Ho letto l'<a href="2026-12-10-Privacy-Policy-Smarti-Fitness.html" target="_blank" rel="noopener">informativa privacy</a> e chiedo di essere ricontattata/o. *</span>
           </label>
           <button type="submit" class="btn btn--primary btn--block" id="submitBtn">Invia richiesta</button>
           <p class="form__status" id="formStatus" role="status" aria-live="polite"></p>
@@ -293,11 +325,27 @@
         <span>SMARTI<b>FITNESS</b></span>
       </a>
       <p>&copy; <span id="year">2026</span> Smarti Fitness · Martina Mazzon. Tutti i diritti riservati.</p>
-      <a href="https://www.instagram.com/smarti_fitness/" target="_blank" rel="noopener">Instagram</a>
+      <nav class="footer__links">
+        <a href="https://www.instagram.com/smarti_fitness/" target="_blank" rel="noopener">Instagram</a>
+        <a href="2026-12-10-Privacy-Policy-Smarti-Fitness.html">Privacy policy</a>
+        <a href="2026-12-10-Cookie-Policy-Smarti-Fitness.html">Cookie policy</a>
+        <button type="button" class="footer__cookie" id="cookieSettings">Preferenze cookie</button>
+      </nav>
     </div>
   </footer>
 
   <a href="#contatti" class="sticky-cta">Richiedi info</a>
+
+  <!-- COOKIE BANNER -->
+  <div class="cookie" id="cookieBanner" role="dialog" aria-modal="false" aria-labelledby="cookieTitle" aria-describedby="cookieText" hidden>
+    <button type="button" class="cookie__close" data-consent="reject" aria-label="Chiudi e rifiuta i cookie non necessari">&times;</button>
+    <p class="cookie__title" id="cookieTitle">Cookie 🍪</p>
+    <p class="cookie__text" id="cookieText">Uso cookie tecnici necessari al funzionamento del sito e, solo con il tuo consenso, cookie di marketing di Meta (Facebook/Instagram) per misurare le visite e le richieste arrivate dalle campagne pubblicitarie. Puoi cambiare idea quando vuoi da "Preferenze cookie" in fondo alla pagina. <a href="2026-12-10-Cookie-Policy-Smarti-Fitness.html">Leggi la cookie policy</a>.</p>
+    <div class="cookie__actions">
+      <button type="button" class="btn btn--outline" data-consent="reject">Rifiuta</button>
+      <button type="button" class="btn btn--primary" data-consent="accept">Accetta</button>
+    </div>
+  </div>
 
   <script src="2026-10-02-Landing-Smarti-Fitness.js"></script>
 </body>

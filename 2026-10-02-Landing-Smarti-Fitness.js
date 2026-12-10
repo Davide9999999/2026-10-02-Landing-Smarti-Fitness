@@ -115,6 +115,14 @@
     return ok;
   };
 
+  /* ---------- Meta Pixel: evento Lead (parte solo se c'è il consenso, cioè se fbq è caricato).
+     Nessun dato personale (nome/email) viene inviato a Meta. ---------- */
+  const trackLead = (d, method) => {
+    if (typeof window.fbq === "function") {
+      window.fbq("track", "Lead", { content_name: d.servizio, content_category: method });
+    }
+  };
+
   const buildText = (d) =>
     `Ciao Martina! Vorrei informazioni sul percorso ${d.servizio}.\n` +
     `Nome: ${d.nome} ${d.cognome}\nEmail: ${d.email}` +
@@ -138,13 +146,16 @@
       if (CONFIG.endpoint) {
         // no-cors: Apps Script non espone header CORS; la risposta è opaca.
         await fetch(CONFIG.endpoint, { method: "POST", mode: "no-cors", body: new URLSearchParams(data) });
+        trackLead(data, "form");
         setStatus("Richiesta inviata! Ti ricontatto al più presto 💪", "ok");
         form.reset();
       } else if (CONFIG.email) {
+        trackLead(data, "email");
         const subject = encodeURIComponent(`Richiesta info percorso ${data.servizio}`);
         window.location.href = `mailto:${CONFIG.email}?subject=${subject}&body=${encodeURIComponent(buildText(data))}`;
         setStatus("Si sta aprendo la tua app di posta per completare l'invio.", "ok");
       } else {
+        trackLead(data, "instagram");
         try { await navigator.clipboard.writeText(buildText(data)); } catch (_) { /* clipboard non disponibile */ }
         window.open(CONFIG.instagramDM, "_blank", "noopener");
         setStatus("Messaggio copiato: incollalo nella chat Instagram che si è appena aperta.", "ok");
@@ -161,4 +172,41 @@
     const f = e.target.closest(".field");
     if (f && f.classList.contains("is-invalid")) f.classList.toggle("is-invalid", !e.target.checkValidity());
   });
+
+  /* ---------- Cookie banner / consenso Meta Pixel ----------
+     Il pixel si carica solo con consenso esplicito (window.loadMetaPixel, in <head>).
+     Scelta salvata per 6 mesi; rifiuto e chiusura con la X hanno lo stesso effetto. */
+  const banner = $("#cookieBanner");
+  const KEY = window.SF_CONSENT_KEY || "sf_consent";
+  const MAX_AGE = window.SF_CONSENT_MAX_AGE || 180 * 24 * 60 * 60 * 1000;
+
+  const readConsent = () => {
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY) || "null");
+      return c && Date.now() - c.t < MAX_AGE ? c : null;
+    } catch (_) { return null; }
+  };
+  const saveConsent = (marketing) => {
+    try { localStorage.setItem(KEY, JSON.stringify({ marketing, t: Date.now() })); } catch (_) { /* storage non disponibile */ }
+  };
+  const showBanner = () => { banner.hidden = false; banner.querySelector('[data-consent="accept"]').focus({ preventScroll: true }); };
+  const hideBanner = () => { banner.hidden = true; };
+
+  $$("[data-consent]", banner).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const accepted = btn.dataset.consent === "accept";
+      const hadPixel = typeof window.fbq === "function";
+      saveConsent(accepted);
+      hideBanner();
+      if (accepted) {
+        window.loadMetaPixel && window.loadMetaPixel();
+      } else if (hadPixel) {
+        // Revoca dopo un consenso precedente: ricarico per scaricare il pixel dalla pagina.
+        window.location.reload();
+      }
+    });
+  });
+  $("#cookieSettings").addEventListener("click", showBanner);
+
+  if (!readConsent()) showBanner();
 })();
